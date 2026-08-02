@@ -1,1 +1,18 @@
 # 配置文件
+# 模型配置
+model:
+  path: "models/yolov8n.pt"
+  confidence_threshold: 0.5
+  iou_threshold: 0.45
+  device: "cpu"  # 或 "cuda"（如果有GPU）
+
+# 输入配置
+input:
+  source: 0  # 0表示摄像头，或填写图片路径/视频路径
+  resize: [640, 640]  # 输入图像尺寸
+
+# 输出配置
+output:
+  save_result: true
+  save_path: "data/output"
+  show_result: true  # 是否显示实时画面
