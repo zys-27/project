@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package signal;
+
+service SignalService {
+  // 双向流 - 主要通信方式
+  rpc ExchangeSignals(stream ClientSignal) returns (stream ServerSignal);
+  
+  // 服务端流 - 订阅推送
+  rpc SubscribeSignals(SubscribeRequest) returns (stream ServerSignal);
+  
+  // 客户端流 - 批量上报
+  rpc ReportSignals(stream ClientSignal) returns (ReportResponse);
+}
+
+// 客户端发送的信号
+message ClientSignal {
+  string session_id = 1;
+  int64 timestamp = 2;
+  string type = 3;          // init, heartbeat, data, control
+  double value = 4;
+  map<string, string> metadata = 5;
+}
+
+// 服务端返回的信号
+message ServerSignal {
+  string session_id = 1;
+  int64 timestamp = 2;
+  string command = 3;       // init_ack, pong, data_ack, broadcast
+  double value = 4;
+  string message = 5;
+  map<string, string> metadata = 6;
+}
+
+// 订阅请求
+message SubscribeRequest {
+  string session_id = 1;
+  repeated string signal_types = 2;
+}
+
+// 批量上报响应
+message ReportResponse {
+  bool success = 1;
+  int32 received_count = 2;
+  string message = 3;
+}
